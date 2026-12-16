@@ -4,7 +4,12 @@
  * Menggunakan PDO dengan Prepared Statements untuk keamanan query dari SQL Injection.
  */
 
-// Konfigurasi Database (dapat disesuaikan dengan environment XAMPP/Laragon/Server)
+// Muat konfigurasi khusus hosting (misal InfinityFree) jika tersedia
+if (file_exists(__DIR__ . '/database.hosting.php')) {
+    require_once __DIR__ . '/database.hosting.php';
+}
+
+// Konfigurasi Database default lokal (XAMPP/Laragon)
 defined('DB_HOST')    or define('DB_HOST', 'localhost');
 defined('DB_PORT')    or define('DB_PORT', '3306');
 defined('DB_NAME')    or define('DB_NAME', 'eventix');

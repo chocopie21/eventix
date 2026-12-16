@@ -1,0 +1,2 @@
+# Kredensial database khusus production/hosting (jangan di-push ke GitHub)
+config/database.hosting.php

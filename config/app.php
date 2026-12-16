@@ -12,26 +12,29 @@ if (session_status() === PHP_SESSION_NONE) {
 // 2. Set Timezone default Indonesia (WIB)
 date_default_timezone_set('Asia/Jakarta');
 
-// 3. Konfigurasi BASE_URL Otomatis / Dinamis
+// 3. Konfigurasi BASE_URL Otomatis / Dinamis (mendukung localhost subfolder & root domain hosting seperti InfinityFree)
 if (!defined('BASE_URL')) {
-    // Deteksi protokol HTTP / HTTPS
+    // Deteksi protokol HTTP / HTTPS (termasuk proxy Cloudflare & InfinityFree SSL)
+    $cfVisitorHttps = isset($_SERVER['HTTP_CF_VISITOR']) && strpos($_SERVER['HTTP_CF_VISITOR'], '"https"') !== false;
     $isHttps = (
         (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
         (!empty($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443) ||
-        (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+        (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
+        $cfVisitorHttps
     );
     $protocol = $isHttps ? 'https://' : 'http://';
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
 
-    // Deteksi sub-direktori aplikasi secara relatif
-    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-    
-    // Cari letak folder 'eventix' di path URI
-    $pos = strpos($scriptDir, '/eventix');
-    if ($pos !== false) {
-        $baseFolder = substr($scriptDir, 0, $pos + 8);
+    // Deteksi folder root aplikasi secara akurat (bekerja di root domain /htdocs maupun subfolder /eventix)
+    $docRoot = str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '');
+    $appRoot = str_replace('\\', '/', realpath(__DIR__ . '/..') ?: '');
+
+    if ($docRoot !== '' && $appRoot !== '' && stripos($appRoot, $docRoot) === 0) {
+        $baseFolder = rtrim(substr($appRoot, strlen($docRoot)), '/');
     } else {
-        $baseFolder = rtrim($scriptDir, '/');
+        // Fallback jika menggunakan Apache Alias/symlink: hapus subdirektori internal aplikasi
+        $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+        $baseFolder = rtrim(preg_replace('#/(admin|actions|api|components|config)(/.*)?$#i', '', $scriptDir), '/');
     }
 
     define('BASE_URL', rtrim($protocol . $host . $baseFolder, '/'));
