@@ -5,38 +5,60 @@
 
 ## DAFTAR ISI
 1. [Tentang Sistem EVENTIX](#1-tentang-sistem-eventix)
-2. [Panduan Instalasi & Menjalankan di XAMPP / Laragon](#2-panduan-instalasi--menjalankan-di-xampp--laragon)
+2. [Panduan Instalasi, Menjalankan Lokal & Live Sharing](#2-panduan-instalasi-menjalankan-lokal--live-sharing)
 3. [Daftar Akun Login Demo (Pengujian)](#3-daftar-akun-login-demo-pengujian)
 4. [Struktur Folder & Penjelasan Fungsi Berkas](#4-struktur-folder--penjelasan-fungsi-berkas)
 5. [Skema Database & Relasi Tabel (Entity Relationship)](#5-skema-database--relasi-tabel-entity-relationship)
 6. [Alur Bisnis Sistem (User & Admin Journey)](#6-alur-bisnis-sistem-user--admin-journey)
 7. [Bedah Kodingan Inti & Konsep Teknis (Bahan Presentasi / Sidang)](#7-bedah-kodingan-inti--konsep-teknis-bahan-presentasi--sidang)
 8. [Lampiran Source Code Inti Terpilih](#8-lampiran-source-code-inti-terpilih)
+9. [Kesimpulan](#9-kesimpulan)
 
 ---
 
 ## 1. TENTANG SISTEM EVENTIX
 
-**EVENTIX** adalah aplikasi web full-stack terstruktur yang dibangun khusus untuk manajemen konser musik dan pemesanan tiket resmi (*e-ticketing*) berskala nasional. 
+**EVENTIX** adalah aplikasi web full-stack terstruktur yang dibangun khusus untuk manajemen konser musik dan pemesanan tiket resmi (*e-ticketing*) berskala nasional maupun tur artis internasional.
 
-Aplikasi ini dirancang dengan standar arsitektur profesional berbasis **Clean PHP 8+ Native (Terstruktur)**, **MySQL/MariaDB dengan PDO (PHP Data Objects)**, antarmuka modern terinspirasi desain Loket.com berbasis **Tailwind CSS**, serta interaktivitas real-time menggunakan **Vanilla JavaScript (Fetch API / AJAX)** tanpa ketergantungan framework berat (seperti Laravel, React, Node.js, atau Next.js).
+Aplikasi ini dirancang dengan standar arsitektur profesional berbasis **Clean PHP 8+ Native (Terstruktur)**, **MySQL/MariaDB dengan PDO (PHP Data Objects)**, antarmuka modern bertipografi **SF Pro Display** berbasis **Tailwind CSS**, serta interaktivitas real-time menggunakan **Vanilla JavaScript (Fetch API / AJAX)** dan pustaka animasi modern (**GSAP + ScrollTrigger**, **Motion**, serta **Lenis Smooth Scroll**) tanpa ketergantungan framework backend berat.
 
 ### Fitur Unggulan Sistem:
-1. **Katalog & Live Search Real-Time**: Pencarian instan dan filter genre musik/tanggal tanpa reload halaman (*asynchronous*).
-2. **Detail Konser & Setlist Eksklusif**: Menampilkan prediksi daftar lagu (*setlist*) konser, venue stadion, pengisi acara, dan syarat masuk.
-3. **Pemesanan Multi-Kategori & Stepper Interaktif**: Kalkulasi otomatis subtotal dan grand total biaya secara langsung di peramban.
-4. **Proteksi Race Condition & Overselling**: Menjaga integritas kuota tiket dengan **PDO Transaction** dan **Row Locking (`SELECT ... FOR UPDATE`)** untuk mengantisipasi *ticket war*.
-5. **Konfirmasi Pembayaran & Validasi File Ketat**: Unggah bukti transfer dengan verifikasi MIME type, batasan 2MB, dan pratinjau gambar instan.
-6. **E-Ticket QR Code Terverifikasi**: Tiket digital resmi dengan barcode QR unik yang siap dipindai saat memasuki venue.
-7. **Panel Administrator Komprehensif**: Manajemen konser (CRUD + Upload poster), manajemen kategori tiket & kuota, serta dashboard verifikasi pembayaran dengan fitur **otomatisasi pengembalian (*restore*) kuota tiket** jika pesanan ditolak.
+1. **Desain Visual Modern & Responsif (SF Pro Display + Animasi Interaktif)**:
+   - Komposisi visual bersih dengan lebar kontainer seragam (`max-w-7xl`) di seluruh halaman.
+   - Animasi judul per kata saat di-scroll (**GSAP + ScrollTrigger**), animasi masuk & hover kartu (**Motion**), serta *smooth scrolling* (**Lenis**).
+   - Navigasi mobile responsif dilengkapi tombol hamburger dan drawer menu interaktif di halaman publik maupun sidebar panel admin.
+2. **Katalog & Live Search Real-Time**:
+   - Menampilkan **13 jadwal konser musik** (termasuk tur K-Pop dan artis internasional seperti SEVENTEEN, IU, BTS, DAY6, BLACKPINK, wave to earth, aespa, NCT DREAM, TWICE, Stray Kids, TAEYEON, dan BAEKHYUN).
+   - Pencarian instan (*asynchronous*) berdasarkan nama konser, artis/band, atau venue tanpa reload halaman melalui `api/events.php`.
+   - Konser dengan status **Tiket Habis** tetap dapat diklik (poster, judul, dan tombol) untuk melihat detail acara, denah panggung, dan setlist, sementara kontrol pembelian tiket tetap terkunci (*disabled*).
+3. **Halaman Detail Konser Interaktif**:
+   - **Denah Panggung & Tata Letak Kursi Interaktif (*Interactive SVG Seating Map*)**: Hover atau klik zona panggung menyorot kategori tiket terkait beserta tooltip harga dan sisa kuota.
+   - **Sticky Mobile Action Bar**: Bar melayang di layar ponsel (`< 768px`) yang memudahkan akses cepat ke form pemilihan tiket.
+   - **Tombol Bagikan Jadwal (*Share Button*)**: Mendukung Web Share API bawaan perangkat dan salin tautan cepat.
+   - **Prediksi Setlist, Ketentuan Masuk & Polling Kuota Live**: Pembaruan ketersediaan tiket otomatis secara berkala melalui `api/check_quota.php`.
+4. **Pemesanan Multi-Kategori & Proteksi Race Condition (*Ticket War*)**:
+   - Stepper kuantitas tiket dengan kalkulasi subtotal dan grand total otomatis.
+   - Menjaga integritas kuota tiket menggunakan **PDO Transaction** dan **Pessimistic Row Locking (`SELECT ... FOR UPDATE`)** agar tidak terjadi *overselling* atau kuota minus.
+5. **Checkout Eksklusif QRIS & Countdown Timer 15 Menit**:
+   - Metode pembayaran difokuskan secara eksklusif pada **QRIS Standar Pembayaran Nasional** (GoPay Merchant *NAFI, DIGITAL & KREATIF*, NMID `ID1025389679826`) yang mendukung seluruh e-wallet dan mobile banking (GoPay, OVO, DANA, ShopeePay, BCA Mobile, Livin' Mandiri, BRImo, LinkAja).
+   - Dilengkapi **Countdown Timer 15 menit** berbasis `localStorage` dengan *progress bar*.
+   - Konfirmasi pembayaran instan langsung menerbitkan **E-Ticket QR Code** resmi tanpa antre.
+6. **Pembatalan Mandiri, Hapus Pesanan & Pemulihan Kuota Otomatis**:
+   - Pengguna dapat membatalkan pesanan yang belum lunas secara mandiri di halaman **Tiket Saya** (`my_orders.php`).
+   - Admin dapat melakukan **ACC**, **Tolak / Batalkan** (termasuk pesanan berstatus lunas), maupun **Hapus Permanen** transaksi di `admin/orders.php`, yang secara otomatis mengembalikan seluruh kuota tiket ke database.
+7. **Formulir Kontak Riil & Kotak Masuk Admin (`pesan_kontak`)**:
+   - Pesan penonton dan pengajuan kemitraan promotor dari `contact.php` disimpan ke database MySQL.
+   - Panel Admin dilengkapi halaman **Pesan Masuk** (`admin/messages.php`) dengan badge notifikasi pesan baru, filter status baca, pencarian, modal baca lengkap, tombol balas via email (`mailto:`), toggle status baca, dan hapus pesan.
+8. **Panel Administrator Komprehensif**:
+   - Manajemen Konser (CRUD + Upload Poster dengan validasi MIME type), Manajemen Kategori & Kuota Tiket, Verifikasi & Kelola Pesanan, serta Manajemen Kotak Masuk Pesan.
 
 ---
 
-## 2. PANDUAN INSTALASI & MENJALANKAN DI XAMPP / LARAGON
+## 2. PANDUAN INSTALASI, MENJALANKAN LOKAL & LIVE SHARING
 
-### A. Prasyarat Lingkungan (Environment Prerequisites)
+### A. Prasyarat Lingkungan (*Environment Prerequisites*)
 - **Web Server**: Apache (XAMPP / Laragon / PHP Built-in Server).
-- **PHP Version**: PHP 8.0, 8.1, 8.2, atau versi lebih tinggi dengan ekstensi `pdo_mysql`, `fileinfo`, dan `session` aktif.
+- **PHP Version**: PHP 8.0, 8.1, 8.2, atau lebih tinggi dengan ekstensi `pdo_mysql`, `fileinfo`, dan `session` aktif.
 - **Database Server**: MySQL 5.7+ atau MariaDB 10.4+.
 - **Web Browser**: Google Chrome, Mozilla Firefox, Microsoft Edge, atau Safari.
 
@@ -45,7 +67,7 @@ Aplikasi ini dirancang dengan standar arsitektur profesional berbasis **Clean PH
 ### B. Langkah Instalasi di XAMPP
 
 #### 1. Letakkan Folder Proyek
-Salin (*copy*) seluruh folder `eventix` ke dalam direktori root server web Anda:
+Salin (*copy*) seluruh folder `eventix` ke dalam direktori root server web Anda (atau konfigurasi DocumentRoot Apache mengarah ke folder proyek):
 ```text
 C:\xampp\htdocs\eventix\
 ```
@@ -62,13 +84,13 @@ Buka **XAMPP Control Panel**, lalu klik tombol **Start** pada modul:
 4. Klik tab **Import / Impor** pada menu atas.
 5. Klik **Choose File / Telusuri**, lalu pilih berkas:
    ```text
-   C:\xampp\htdocs\eventix\database\eventix.sql
+   eventix/database/eventix.sql
    ```
 6. Gulir ke bawah dan klik tombol **Import / Kirim**.
-7. Pastikan seluruh 7 tabel (`pengguna`, `event`, `konser`, `tiket`, `pesanan`, `detail_pesanan`, `pembayaran`) dan data dummy 5 konser berhasil diimpor.
+7. Pastikan seluruh **8 tabel** (`pengguna`, `event`, `konser`, `tiket`, `pesanan`, `detail_pesanan`, `pembayaran`, `pesan_kontak`) berhasil tersedia. *(Jika tabel `pesan_kontak` belum ada pada dump lama, jalankan perintah DDL tabel `pesan_kontak` pada Bagian 5).*
 
 #### 4. Sesuaikan Konfigurasi Database (Jika Diperlukan)
-Buka file `config/database.php`. Konfigurasi bawaan XAMPP standar telah terkonfigurasi secara otomatis:
+Buka file [config/database.php](file:///d:/nafi/coding/eventix/config/database.php). Konfigurasi bawaan XAMPP standar telah diatur otomatis:
 ```php
 defined('DB_HOST')    or define('DB_HOST', 'localhost');
 defined('DB_PORT')    or define('DB_PORT', '3306');
@@ -88,7 +110,7 @@ http://localhost/eventix/
 ---
 
 ### C. Alternatif Menjalankan Melalui PHP CLI Built-in Server
-Jika Anda tidak menggunakan XAMPP, Anda dapat menjalankannya langsung melalui terminal PowerShell / Command Prompt:
+Jika tidak menggunakan XAMPP, jalankan langsung melalui terminal PowerShell / Command Prompt:
 ```powershell
 cd d:\nafi\coding\eventix
 php -S localhost:8000
@@ -97,74 +119,99 @@ Lalu akses: `http://localhost:8000/`
 
 ---
 
+### D. Berbagi Website ke Internet Tanpa Hosting (Cloudflare Tunnel)
+Proyek ini dilengkapi skrip siap pakai [share_website.bat](file:///d:/nafi/coding/eventix/share_website.bat) untuk mengekspos server lokal (`http://localhost:80`) ke publik menggunakan **Cloudflare Tunnel (`cloudflared`)**:
+1. Pastikan **Apache & MySQL (XAMPP)** sedang menyala.
+2. Klik dua kali berkas `share_website.bat`.
+3. Tunggu beberapa detik hingga muncul tautan publik berbentuk `https://xxxx.trycloudflare.com`.
+4. Tambahkan `/eventix/` di belakang tautan tersebut (contoh: `https://xxxx.trycloudflare.com/eventix/`) untuk dibagikan ke perangkat lain / dosen penguji.
+5. Biarkan jendela terminal tetap terbuka selama sesi demo berlangsung.
+
+---
+
 ## 3. DAFTAR AKUN LOGIN DEMO (PENGUJIAN)
 
-Sistem telah dilengkapi dengan data dummy pengguna yang password-nya dienkripsi secara aman menggunakan algoritma standar `PASSWORD_BCRYPT`. Anda dapat menggunakannya langsung untuk demonstrasi dan evaluasi:
+Sistem telah dilengkapi dengan akun pengujian yang kata sandinya dienkripsi menggunakan algoritma standar **`PASSWORD_BCRYPT`**. Halaman [login.php](file:///d:/nafi/coding/eventix/login.php) dan [register.php](file:///d:/nafi/coding/eventix/register.php) dirancang bersih menggunakan autentikasi email dan kata sandi standar:
 
 | Peran (Role) | Alamat Email | Kata Sandi (Password) | Hak Akses & Menu |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@eventix.id` | `admin123` | Akses penuh Panel Admin (`/admin/`), Kelola Konser, Kelola Kategori Tiket, Verifikasi Pembayaran (ACC / Tolak). |
-| **Pengguna / User** | `budi@gmail.com` | `user123` | Jelajahi katalog konser, pemesanan tiket, konfirmasi pembayaran, upload bukti transfer, dan akses E-Ticket QR Code. |
-
-> **Fitur Praktis**: Pada halaman [login.php](file:///d:/nafi/coding/eventix/login.php) telah disediakan **Tombol 1-Klik "Isi Otomatis"** untuk akun Admin dan User sehingga penguji/dosen tidak perlu mengetik kredensial secara manual saat pengujian.
+| **Administrator** | `admin@eventix.id` | `admin123` | Akses penuh Panel Admin (`/admin/`): Kelola Konser, Kelola Kategori Tiket, Verifikasi & Kelola Pesanan (ACC / Batalkan / Hapus), dan Kotak Masuk Pesan. |
+| **Pengguna / User** | `budi@gmail.com` | `user123` | Jelajahi katalog konser, lihat denah panggung SVG, pemesanan tiket, pembayaran QRIS, pembatalan pesanan mandiri, dan akses E-Ticket QR Code. |
 
 ---
 
 ## 4. STRUKTUR FOLDER & PENJELASAN FUNGSI BERKAS
 
-Struktur arsitektur folder dirancang secara modular dan memisahkan antara konfigurasi, database, aksi logika (controller murni tanpa UI), endpoint API JSON, komponen visual, dan antarmuka pengguna:
+Struktur arsitektur folder dirancang modular dengan pemisahan jelas antara konfigurasi, database, controller aksi (*actions*), API JSON, komponen UI, panel admin, dan halaman publik:
 
 ```text
 eventix/
 ├── config/
-│   ├── database.php            # Koneksi database Singleton berbasis PDO dengan Exception Error Mode
-│   └── app.php                 # BASE_URL dinamis, session, role guard, token CSRF, dan helper format data
+│   ├── database.php            # Koneksi database Singleton berbasis PDO (Exception Error Mode)
+│   ├── app.php                 # BASE_URL dinamis, session, role guard, token CSRF, & helper format
+│   └── oauth.php               # Konfigurasi pendukung autentikasi eksternal
 ├── database/
-│   └── eventix.sql             # Skema DDL tabel relasional, constraint FOREIGN KEY CASCADE, dan data dummy
+│   ├── eventix.sql             # Skema DDL tabel relasional, FOREIGN KEY CASCADE, & data konser
+│   ├── seed_kpop_concerts.php  # Skrip seeder 12+ konser artis internasional & kategori tiket
+│   └── generate_posters.py     # Utilitas pembantu pembuatan aset poster
 ├── assets/
 │   ├── css/
-│   │   └── style.css           # Styling kustom tambahan (Google Fonts, custom scrollbar, card animation)
+│   │   └── style.css           # Styling kustom (SF Pro Display, Hallmark aesthetic, kartu, navbar)
+│   ├── images/
+│   │   └── qris_payment.png    # Gambar QRIS resmi GoPay Merchant (NAFI, DIGITAL & KREATIF)
 │   ├── js/
-│   │   ├── catalog.js          # Fetch API live search judul/artis dan filter genre/tanggal konser di beranda
-│   │   └── ticket_booking.js   # Stepper kuantitas tiket, hitung subtotal/grand total, dan polling kuota live
+│   │   ├── animations.js       # Integrasi GSAP + ScrollTrigger, Motion, & Lenis Smooth Scroll
+│   │   ├── catalog.js          # Fetch API live search judul/artis/venue & render kartu konser
+│   │   └── ticket_booking.js   # Stepper kuantitas, sinkronisasi denah SVG, subtotal, & polling kuota
 │   └── uploads/
-│       ├── posters/            # Direktori penyimpanan berkas gambar poster konser musik
-│       └── payments/           # Direktori penyimpanan berkas gambar bukti transfer pembayaran
+│       ├── posters/            # Direktori penyimpanan poster konser musik
+│       └── payments/           # Direktori arsip bukti pembayaran
 ├── components/
-│   ├── navbar.php              # Navigasi atas adaptif (status tamu, status login user, badge admin)
-│   ├── footer.php              # Footer hak cipta dan informasi layanan resmi
-│   └── admin_sidebar.php       # Navigasi samping khusus admin panel dengan penanda menu aktif
+│   ├── navbar.php              # Navbar atas responsif (desktop + mobile hamburger drawer & JS)
+│   ├── footer.php              # Footer informasi navigasi, keamanan, dan layanan pelanggan
+│   └── admin_sidebar.php       # Sidebar panel admin responsif + badge counter pesan baru
 ├── api/
-│   ├── events.php              # Endpoint GET JSON: live search & filter genre/tanggal konser
-│   └── check_quota.php         # Endpoint GET JSON: status ketersediaan & sisa kuota tiket per kategori
+│   ├── events.php              # Endpoint GET JSON: live search jadwal konser di beranda
+│   └── check_quota.php         # Endpoint GET JSON: polling sisa kuota tiket real-time
 ├── actions/
-│   ├── auth_login.php          # Proses login: Prepared Statement & verifikasi password_verify()
+│   ├── auth_login.php          # Proses login: Prepared Statement & password_verify()
 │   ├── auth_register.php       # Proses registrasi: validasi server, cek email unik, & password_hash()
 │   ├── auth_logout.php         # Pembersihan sesi login dan pengalihan ke beranda
-│   ├── order_create.php        # Pembuatan pesanan via PDO Transaction & SELECT FOR UPDATE kuota tiket
-│   ├── payment_upload.php      # Validasi upload file gambar bukti transfer & update status pesanan
-│   ├── admin_event_save.php    # Simpan / update data konser (event + konser) & unggah poster
+│   ├── order_create.php        # Pembuatan pesanan via PDO Transaction & SELECT FOR UPDATE
+│   ├── order_cancel.php        # Pembatalan pesanan mandiri oleh user & restore kuota tiket
+│   ├── payment_upload.php      # Konfirmasi pembayaran QRIS & penerbitan E-Ticket instan (Lunas)
+│   ├── admin_event_save.php    # Simpan / update data konser (event + konser) & upload poster
 │   ├── admin_event_delete.php  # Hapus konser, relasi tiket, dan pembersihan file poster
-│   ├── admin_ticket_save.php   # Simpan / update kategori tiket (validasi kuota >= 0 dan harga >= 0)
+│   ├── admin_ticket_save.php   # Simpan / update kategori tiket (validasi kuota & harga >= 0)
 │   ├── admin_ticket_delete.php # Hapus kategori tiket dari konser
-│   └── admin_payment_verify.php# ACC pembayaran (status lunas) atau Tolak (otomatis kembalikan kuota tiket)
+│   ├── admin_payment_verify.php# ACC pesanan (lunas) atau Tolak/Batalkan (restore kuota tiket)
+│   ├── admin_order_delete.php  # Hapus permanen pesanan & otomatis kembalikan kuota tiket
+│   ├── admin_message_status.php# Ubah status pesan kontak (belum_dibaca / dibaca)
+│   └── admin_message_delete.php# Hapus pesan masuk dari tabel pesan_kontak
 ├── admin/
-│   ├── index.php               # Dashboard admin: 4 KPI ringkasan, formulir konser, & tabel daftar konser
-│   ├── tickets.php             # Dropdown pemilih konser, form tiket, & tabel kuota tiket konser
-│   └── orders.php              # Manajemen pesanan, peninjauan bukti transfer, & aksi verifikasi
-├── index.php                   # Beranda utama & katalog konser musik Indonesia
-├── detail_event.php            # Detail konser, setlist lagu, syarat venue, & formulir pilih tiket
-├── checkout.php                # Rincian pesanan, rekening bank tujuan, & formulir upload bukti bayar
-├── my_orders.php               # Riwayat transaksi pembeli, status verifikasi, & modal E-Ticket QR Code
+│   ├── index.php               # Dashboard admin: 4 KPI ringkasan, form konser, & tabel konser
+│   ├── tickets.php             # Pemilih konser, form kategori tiket, & tabel kuota tiket
+│   ├── orders.php              # Kelola pesanan: filter, pencarian, ACC, Batalkan, & Hapus permanen
+│   └── messages.php            # Kotak masuk pesan & kemitraan: filter, baca modal, balas, hapus
+├── index.php                   # Beranda utama, hero search, & katalog konser musik
+├── detail_event.php            # Detail konser, SVG seating map, setlist, share, & form pesan tiket
+├── checkout.php                # Rincian pesanan, countdown 15 menit, QRIS resmi, & konfirmasi bayar
+├── my_orders.php               # Riwayat pesanan user, pembatalan mandiri, & modal E-Ticket QR Code
+├── about.php                   # Halaman profil & informasi platform EVENTIX
+├── faq.php                     # Halaman Pusat Bantuan & Pertanyaan Umum (FAQ)
+├── contact.php                 # Halaman Kontak & Kemitraan Promotor (tersimpan ke database)
 ├── login.php                   # Formulir login pengguna & administrator
-└── register.php                # Formulir pendaftaran akun pengguna baru
+├── register.php                # Formulir pendaftaran akun pengguna baru
+├── 404.php                     # Halaman kustom galat 404 (Halaman Tidak Ditemukan)
+├── share_website.bat           # Skrip 1-klik Cloudflare Tunnel untuk live sharing lokal
+└── DOKUMENTASI_LENGKAP_EVENTIX.md # Dokumen spesifikasi & panduan lengkap sistem
 ```
 
 ---
 
 ## 5. SKEMA DATABASE & RELASI TABEL (ENTITY RELATIONSHIP)
 
-Database `eventix` dirancang mengikuti kaidah normalisasi relasional untuk menjamin konsistensi data dan integritas referensial:
+Database `eventix` terdiri dari **8 tabel** yang dirancang mengikuti kaidah normalisasi relasional dengan `ON DELETE CASCADE` untuk menjaga konsistensi dan integritas referensial:
 
 ```mermaid
 erDiagram
@@ -183,6 +230,7 @@ erDiagram
         string no_telepon
         string password
         enum role "user, admin"
+        timestamp created_at
     }
 
     EVENT {
@@ -217,6 +265,7 @@ erDiagram
         datetime tanggal
         decimal harga
         enum status "menunggu, menunggu_verifikasi, lunas, ditolak"
+        timestamp created_at
     }
 
     DETAIL_PESANAN {
@@ -235,15 +284,41 @@ erDiagram
         decimal jumlah
         string bukti_bayar
         enum status "menunggu, lunas, ditolak"
+        timestamp created_at
+    }
+
+    PESAN_KONTAK {
+        int id_pesan PK
+        string nama
+        string email
+        string subjek
+        text pesan
+        enum status "belum_dibaca, dibaca, dibalas"
+        timestamp created_at
     }
 ```
 
-### Penjelasan Relasi:
-1. **`event` ke `konser` (One-to-One)**: Setiap event konser memiliki relasi 1:1 dengan tabel `konser` yang menyimpan data spesifik pertunjukan musik (`genre_musik` dan string `daftar_lagu` setlist). Menggunakan `ON DELETE CASCADE`.
-2. **`event` ke `tiket` (One-to-Many)**: Satu event konser memiliki banyak pilihan kategori tiket (misal: VIP Standing, Festival, Tribune).
-3. **`pengguna` ke `pesanan` (One-to-Many)**: Satu pembeli dapat melakukan banyak transaksi pemesanan konser.
-4. **`pesanan` ke `detail_pesanan` & `tiket` (Many-to-Many via detail_pesanan)**: Satu pesanan dapat terdiri dari beberapa jenis tiket sekaligus dengan kuantitas dan subtotal masing-masing.
-5. **`pesanan` ke `pembayaran` (One-to-One/Many)**: Satu transaksi pesanan terhubung dengan catatan pembayaran bukti transfer bank.
+### Penjelasan Relasi & Tabel:
+1. **`event` ke `konser` (One-to-One)**: Setiap event konser terhubung 1:1 dengan tabel `konser` yang menyimpan metadata musik (`genre_musik` dan daftar lagu `daftar_lagu`). Menggunakan `ON DELETE CASCADE`.
+2. **`event` ke `tiket` (One-to-Many)**: Satu event konser memiliki banyak kategori tiket (misal: VIP Soundcheck, Platinum, CAT 1–4, Tribune).
+3. **`pengguna` ke `pesanan` (One-to-Many)**: Satu pengguna dapat memiliki banyak riwayat transaksi pemesanan.
+4. **`pesanan` ke `detail_pesanan` & `tiket` (Many-to-Many via `detail_pesanan`)**: Satu pesanan dapat menampung beberapa kategori tiket sekaligus dengan jumlah dan subtotal masing-masing.
+5. **`pesanan` ke `pembayaran` (One-to-One)**: Mencatat metode pembayaran (`QRIS All E-Wallet`), nominal, waktu transaksi, dan status pembayaran.
+6. **`pesan_kontak` (Standalone Inbox)**: Menyimpan seluruh pesan pertanyaan penonton dan pengajuan kemitraan promotor yang dikirim melalui halaman `contact.php` untuk dikelola pada `admin/messages.php`.
+
+```sql
+-- DDL Tabel pesan_kontak
+CREATE TABLE IF NOT EXISTS `pesan_kontak` (
+    `id_pesan` int(11) NOT NULL AUTO_INCREMENT,
+    `nama` varchar(100) NOT NULL,
+    `email` varchar(150) NOT NULL,
+    `subjek` varchar(150) NOT NULL,
+    `pesan` text NOT NULL,
+    `status` enum('belum_dibaca','dibaca','dibalas') NOT NULL DEFAULT 'belum_dibaca',
+    `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id_pesan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
 
 ---
 
@@ -252,50 +327,48 @@ erDiagram
 ### A. Alur Pengguna (User Workflow)
 ```mermaid
 flowchart TD
-    A([Pengunjung Buka Beranda]) --> B[Cari / Filter Konser Musik di Katalog]
-    B --> C[Klik Konser & Masuk ke detail_event.php]
-    C --> D[Pilih Kuantitas Kategori Tiket dengan Stepper]
-    D --> E{Sudah Login?}
-    E -- Belum --> F[Diarahkan ke login.php / register.php]
-    F --> G[Login Berhasil]
-    G --> H[Masuk ke checkout.php]
-    E -- Sudah --> H
-    H --> I[Pilih Rekening Bank & Salin Nomor Rekening]
-    I --> J[Lakukan Transfer & Upload Bukti Pembayaran]
-    J --> K[Status Pesanan: menunggu_verifikasi]
-    K --> L[Buka my_orders.php untuk Memantau Status]
-    L --> M{Admin ACC Pembayaran?}
-    M -- Ya --> N[Status: LUNAS & E-Ticket QR Code Terbit]
-    M -- Tidak --> O[Status: DITOLAK & Kuota Tiket Dipulihkan]
+    A(["Pengunjung Buka Beranda"]) --> B["Cari Konser via Live Search"]
+    B --> C["Klik Kartu Konser ke detail_event.php (Termasuk Status Habis)"]
+    C --> D["Tinjau Denah Panggung SVG, Setlist & Pilih Kuantitas Tiket"]
+    D --> E{"Sudah Login?"}
+    E -- Belum --> F["Login / Daftar di login.php atau register.php"]
+    F --> G["Kembali & Buat Pesanan (Kuota Dikunci FOR UPDATE)"]
+    E -- Sudah --> G
+    G --> H["Masuk ke checkout.php (Timer 15 Menit & QRIS Resmi)"]
+    H --> I{"Keputusan Pembeli"}
+    I -- "Scan & Konfirmasi Bayar QRIS" --> J["Status LUNAS & E-Ticket QR Code Langsung Aktif"]
+    I -- "Batalkan di my_orders.php" --> K["Status Dibatalkan & Kuota Tiket Otomatis Kembali"]
+    J --> L["Buka Modal E-Ticket di my_orders.php saat Masuk Venue"]
 ```
 
 ### B. Alur Administrator (Admin Workflow)
 ```mermaid
 flowchart TD
-    A1([Admin Login admin@eventix.id]) --> B1[Masuk ke Panel Dashboard admin/index.php]
-    B1 --> C1[Lihat 4 KPI Real-Time: Konser, Tiket, Pesanan, Pendapatan]
-    B1 --> D1[Kelola Konser: Tambah / Edit / Upload Poster / Hapus]
-    B1 --> E1[Masuk ke admin/tickets.php: Atur Kuota & Harga Kategori Tiket]
-    B1 --> F1[Masuk ke admin/orders.php: Tinjau Antrean Verifikasi]
-    F1 --> G1[Klik 'Buka Bukti' untuk Memeriksa File Bukti Transfer]
-    G1 --> H1{Keputusan Verifikasi}
-    H1 -- Klik ACC --> I1[Status Pesanan & Pembayaran LUNAS via PDO Transaction]
-    H1 -- Klik Tolak --> J1[Status Ditolak & Kuota Tiket Otomatis Dikembalikan ke Database]
+    A1(["Admin Login admin@eventix.id"]) --> B1["Dashboard admin/index.php (4 KPI Real-Time)"]
+    B1 --> C1["Kelola Konser: Tambah / Edit / Upload Poster / Hapus"]
+    B1 --> D1["Kelola Tiket (admin/tickets.php): Atur Harga & Kuota"]
+    B1 --> E1["Kelola Pesanan (admin/orders.php)"]
+    E1 --> F1{"Aksi Pesanan"}
+    F1 -- "ACC" --> G1["Status LUNAS via PDO Transaction"]
+    F1 -- "Tolak / Batalkan" --> H1["Status Batal & Kuota Tiket Otomatis Dikembalikan"]
+    F1 -- "Hapus Permanen" --> I1["Restore Kuota (Jika Belum Batal) & Hapus Transaksi"]
+    B1 --> J1["Pesan Masuk (admin/messages.php)"]
+    J1 --> K1["Baca Modal Lengkap, Tandai Dibaca, Balas Email, atau Hapus"]
 ```
 
 ---
 
 ## 7. BEDAH KODINGAN INTI & KONSEP TEKNIS (BAHAN PRESENTASI / SIDANG)
 
-Bagian ini dirancang khusus dengan analogi dan penjelasan teknis mendalam namun mudah dipahami untuk membantu mahasiswa menjawab pertanyaan dosen penguji saat sidang skripsi/proyek:
+Bagian ini disusun sebagai bahan referensi teknis untuk presentasi proyek maupun sesi tanya-jawab sidang:
 
 ---
 
 ### A. Keamanan Database dengan PDO Prepared Statements
-**Pertanyaan Penguji**: *"Bagaimana cara sistem Anda mencegah serangan SQL Injection saat pengguna memasukkan input pencarian atau login?"*
+**Pertanyaan Penguji**: *"Bagaimana cara sistem Anda mencegah serangan SQL Injection saat pengguna melakukan login, pencarian konser, atau mengirim pesan kontak?"*
 
 **Jawaban & Penjelasan**:
-Aplikasi EVENTIX sama sekali tidak menggabungkan variabel string langsung ke dalam query (`query concatenation`). Sebagai gantinya, seluruh interaksi SQL menggunakan **PDO Prepared Statement** dengan penanda parameter bernama (*named placeholders* seperti `:email`, `:id`).
+Seluruh interaksi SQL di EVENTIX menggunakan **PDO Prepared Statements** dengan *named placeholders* (`:email`, `:q`, `:id`), tanpa pernah melakukan penggabungan string variabel secara langsung ke query SQL.
 
 ```php
 // CONTOH KODE: actions/auth_login.php
@@ -304,8 +377,8 @@ $stmt->execute([':email' => $email]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 ```
 **Cara Kerjanya**:
-1. Server database memisahkan tahap kompilasi struktur query (`prepare`) dengan tahap pengiriman nilai data (`execute`).
-2. Meskipun penyerang memasukkan karakter berbahaya seperti `' OR '1'='1`, database tetap menganggapnya sebagai string teks literal murni, bukan instruksi perintah SQL yang dapat dieksekusi.
+1. Database mengompilasi struktur query terlebih dahulu (`prepare`), baru kemudian menerima data parameter (`execute`).
+2. Input berbahaya seperti `' OR '1'='1` diperlakukan murni sebagai teks literal, sehingga mustahil mengubah logika query SQL.
 
 ---
 
@@ -313,128 +386,97 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
 **Pertanyaan Penguji**: *"Mengapa Anda tidak menggunakan MD5 atau SHA1 untuk menyimpan password pengguna?"*
 
 **Jawaban & Penjelasan**:
-Fungsi `MD5` dan `SHA1` adalah algoritma hashing umum yang rentan terhadap serangan kamus (*dictionary attack*) dan *rainbow table*. EVENTIX menerapkan standar industri PHP modern menggunakan fungsi bawaan `password_hash()` dengan algoritma **Bcrypt (`PASSWORD_BCRYPT`)**.
+`MD5` dan `SHA1` rentan terhadap *rainbow table* dan *brute-force*. EVENTIX menggunakan fungsi bawaan PHP modern `password_hash()` dengan algoritma **Bcrypt (`PASSWORD_BCRYPT`)**:
 
 ```php
-// CONTOH KODE SAAT REGISTRASI (actions/auth_register.php):
+// REGISTRASI (actions/auth_register.php):
 $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
 
-// CONTOH KODE SAAT LOGIN (actions/auth_login.php):
+// LOGIN (actions/auth_login.php):
 if ($user && password_verify($password, $user['password'])) {
-    // Kredensial terverifikasi valid
+    // Kredensial valid
 }
 ```
-**Keunggulan Bcrypt**:
-- Otomatis menyertakan *cryptographic salt* unik secara acak setiap kali enkripsi dilakukan. Meskipun dua pengguna memiliki kata sandi yang sama (misal: `user123`), nilai hash yang tersimpan di database akan selalu berbeda.
-- Memiliki fitur *cost factor* yang memperlambat upaya *brute-force attack* secara matematis.
+Setiap proses hashing menghasilkan *cryptographic salt* acak yang unik, sehingga dua akun dengan kata sandi sama akan tetap memiliki hasil hash berbeda di database.
 
 ---
 
 ### C. Proteksi Ticket War & Race Condition: PDO Transaction + `SELECT ... FOR UPDATE`
-**Pertanyaan Penguji**: *"Apa yang terjadi jika tiket konser hanya tersisa 1 tiket, lalu ada 2 orang pengguna yang menekan tombol bayar secara bersamaan dalam detik yang sama?"*
+**Pertanyaan Penguji**: *"Apa yang terjadi jika sisa kuota tiket tinggal 1, lalu dua pembeli menekan tombol pesan di detik yang bersamaan?"*
 
 **Jawaban & Penjelasan**:
-Inilah skenario klasik *Race Condition* (*overselling*). Jika tidak dikunci, sistem dapat menjual 2 tiket pada kuota yang hanya tersisa 1, sehingga kuota database bernilai `-1` (minus).
-
-EVENTIX mengatasi masalah ini dengan menerapkan **Database Transaction Atomik** dipadukan dengan **Pessimistic Row Locking (`SELECT ... FOR UPDATE`)**:
+Untuk mencegah *Race Condition* (*overselling* / kuota minus), [actions/order_create.php](file:///d:/nafi/coding/eventix/actions/order_create.php) membungkus proses pemesanan dalam **PDO Transaction Atomik** dengan **Pessimistic Row Locking (`SELECT ... FOR UPDATE`)**:
 
 ```php
 // CONTOH KODE: actions/order_create.php
-$pdo->beginTransaction(); // 1. Mulai Transaksi
+$pdo->beginTransaction();
 
-// 2. Kunci baris tiket di database secara eksklusif
+// Kunci baris tiket secara eksklusif di level database
 $lockStmt = $pdo->prepare("SELECT id_tiket, kuota_tersedia, harga FROM tiket WHERE id_tiket = :id FOR UPDATE");
 $lockStmt->execute([':id' => $ticketId]);
 $ticket = $lockStmt->fetch(PDO::FETCH_ASSOC);
 
-// 3. Validasi kuota terkini
 if ($ticket['kuota_tersedia'] < $qty) {
-    $pdo->rollBack(); // Batalkan transaksi jika kuota tidak cukup
+    $pdo->rollBack();
     setFlash('error', 'Kuota tiket tidak mencukupi.');
     redirect("detail_event.php?id={$idEvent}");
 }
 
-// 4. Potong kuota tiket
 $updateStmt = $pdo->prepare("UPDATE tiket SET kuota_tersedia = kuota_tersedia - :qty WHERE id_tiket = :id");
 $updateStmt->execute([':qty' => $qty, ':id' => $ticketId]);
 
-// 5. Simpan pesanan & rincian
-// ...
-
-$pdo->commit(); // 6. Selesaikan & Lepas Kunci Transaksi
+// Simpan pesanan & detail_pesanan...
+$pdo->commit();
 ```
-
-**Mekanisme Kerjanya**:
-1. Saat Pembeli A mengeksekusi proses checkout, perintah `SELECT ... FOR UPDATE` mengunci baris data tiket tersebut.
-2. Jika Pembeli B mencoba membeli tiket yang sama di detik yang bersamaan, request Pembeli B akan ditahan (*wait/queue*) oleh MySQL hingga transaksi Pembeli A selesai (`commit` atau `rollBack`).
-3. Saat giliran Pembeli B diperiksa, kuota sudah berkurang menjadi 0, sehingga transaksi Pembeli B ditolak dengan pesan yang ramah tanpa menimbulkan kesalahan data minus.
+Transaksi pembeli kedua akan ditahan sementara oleh InnoDB hingga transaksi pembeli pertama selesai (`commit`/`rollBack`). Jika kuota sudah habis, pembeli kedua otomatis ditolak dengan aman.
 
 ---
 
-### D. Otomatisasi Pemulihan (*Restore*) Kuota Tiket Saat Pembayaran Ditolak
-**Pertanyaan Penguji**: *"Bagaimana sistem mengelola kuota jika bukti transfer pengguna palsu atau pengguna tidak kunjung membayar?"*
+### D. Pemulihan (*Restore*) Kuota Otomatis Saat Pembatalan & Penghapusan Pesanan
+**Pertanyaan Penguji**: *"Bagaimana sistem memastikan kuota tiket tidak hilang jika pesanan dibatalkan pembeli, ditolak admin, atau dihapus permanen?"*
 
 **Jawaban & Penjelasan**:
-Pada modul admin verifikasi pembayaran (`actions/admin_payment_verify.php`), ketika admin menekan tombol **"Tolak"**, sistem tidak hanya mengubah status pesanan menjadi `'ditolak'`, tetapi juga secara otomatis membaca seluruh item tiket di tabel `detail_pesanan` dan mengembalikan kuantitas tiket ke kolom `tiket.kuota_tersedia`:
+Ketiga jalur tersebut (`actions/order_cancel.php`, `actions/admin_payment_verify.php`, dan `actions/admin_order_delete.php`) menggunakan transaksi PDO atomik yang mengecek status pesanan terlebih dahulu (`$currentStatus !== 'ditolak'` agar tidak terjadi *double-restore*), lalu mengembalikan seluruh kuantitas tiket dari `detail_pesanan` ke `tiket.kuota_tersedia`:
 
 ```php
-// CONTOH KODE: actions/admin_payment_verify.php
-if ($action === 'tolak') {
-    // 1. Update status pesanan & pembayaran menjadi ditolak
-    $pdo->prepare("UPDATE pesanan SET status = 'ditolak' WHERE id_pesanan = :id")->execute([':id' => $idPesanan]);
-    $pdo->prepare("UPDATE pembayaran SET status = 'ditolak' WHERE id_pesanan = :id")->execute([':id' => $idPesanan]);
+// CONTOH KODE: actions/admin_order_delete.php
+$pdo->beginTransaction();
 
-    // 2. Ambil rincian tiket yang dipesan sebelumnya
+if ($currentStatus !== 'ditolak') {
     $stmtItems = $pdo->prepare("SELECT id_tiket, jumlah FROM detail_pesanan WHERE id_pesanan = :id");
     $stmtItems->execute([':id' => $idPesanan]);
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 
-    // 3. Kembalikan kuota tiket ke sistem
-    $stmtRestore = $pdo->prepare("UPDATE tiket SET kuota_tersedia = kuota_tersedia + :jumlah WHERE id_tiket = :id");
+    $stmtRestore = $pdo->prepare("UPDATE tiket SET kuota_tersedia = kuota_tersedia + :jumlah WHERE id_tiket = :id_tiket");
     foreach ($items as $item) {
         $stmtRestore->execute([
-            ':jumlah' => (int)$item['jumlah'],
-            ':id'     => (int)$item['id_tiket']
+            ':jumlah'   => (int)$item['jumlah'],
+            ':id_tiket' => (int)$item['id_tiket']
         ]);
     }
 }
+
+$pdo->prepare("DELETE FROM pesanan WHERE id_pesanan = :id")->execute([':id' => $idPesanan]);
+$pdo->commit();
 ```
-Dengan mekanisme ini, tiket yang batal dibeli langsung kembali tersedia di katalog beranda untuk dibeli oleh penggemar musik lainnya secara otomatis.
+Berkat relasi `ON DELETE CASCADE`, penghapusan baris `pesanan` otomatis membersihkan `detail_pesanan` dan `pembayaran` terkait setelah kuota dikembalikan.
 
 ---
 
-### E. Live Search & Real-Time Quota Polling (Fetch API / AJAX)
-**Pertanyaan Penguji**: *"Bagaimana katalog konser dapat melakukan filter data dan update kuota tanpa me-refresh halaman web?"*
+### E. Live Search, Interactive SVG Seating Map & Real-Time Quota Polling
+**Pertanyaan Penguji**: *"Bagaimana katalog konser, denah panggung, dan pembaruan kuota bekerja secara interaktif tanpa reload halaman?"*
 
 **Jawaban & Penjelasan**:
-Aplikasi menggunakan **Vanilla JavaScript Fetch API** yang berkomunikasi secara asinkron (*asynchronous*) dengan endpoint API internal:
-1. **Live Search ([catalog.js](file:///d:/nafi/coding/eventix/assets/js/catalog.js))**:
-   - Mendengarkan event `input` pada kolom pencarian dan `change` pada filter genre/tanggal.
-   - Mengirim request HTTP GET ke `api/events.php?q=...&genre=...&date=...`.
-   - Mengembalikan data JSON daftar konser dan memperbarui elemen DOM `#events-grid` secara mulus lengkap dengan animasi *skeleton loading*.
-2. **Polling Kuota Tiket ([ticket_booking.js](file:///d:/nafi/coding/eventix/assets/js/ticket_booking.js))**:
-   - Menjalankan interval berkala setiap 20 detik ke `api/check_quota.php?id_event=...`.
-   - Jika ada tiket yang baru saja terjual oleh pengguna lain, label kuota langsung berganti menjadi *Sisa Terbatas* atau *Sold Out*, dan tombol stepper `+` otomatis dinonaktifkan.
+1. **Live Search ([assets/js/catalog.js](file:///d:/nafi/coding/eventix/assets/js/catalog.js))**: Mendengarkan input pencarian dengan *debounce* + `AbortController`, memanggil `api/events.php?q=...`, lalu merender ulang grid kartu konser secara asinkron lengkap dengan *skeleton loading*.
+2. **Interactive SVG Seating Map ([detail_event.php](file:///d:/nafi/coding/eventix/detail_event.php))**: Setiap elemen zona SVG (`data-ticket-id`, `data-quota`) terhubung dua arah dengan kartu tiket. Hover menampilkan tooltip melayang, dan klik zona langsung memfokuskan kartu kategori tiket terkait.
+3. **Polling Kuota ([assets/js/ticket_booking.js](file:///d:/nafi/coding/eventix/assets/js/ticket_booking.js))**: Melakukan request periodik ke `api/check_quota.php?id_event=...` untuk memperbarui sisa kuota secara live dan menonaktifkan stepper jika tiket terjual habis.
 
 ---
 
-### F. Keamanan Validasi Berkas Unggahan Bukti Pembayaran
-**Pertanyaan Penguji**: *"Bagaimana Anda mencegah celah keamanan File Upload, misalnya jika ada pengguna nakal yang mengunggah file script PHP berbahaya (web shell) yang dinamai bukti.jpg.php?"*
-
-**Jawaban & Penjelasan**:
-Pada file [actions/payment_upload.php](file:///d:/nafi/coding/eventix/actions/payment_upload.php), validasi diterapkan berlapis-lapis:
-1. **Pengecekan Ukuran File**: Dibatasi maksimal 2MB (`$fileSize > 2 * 1024 * 1024`).
-2. **Whitelisting Ekstensi File**: Hanya menerima ekstensi yang diizinkan secara ketat (`jpg`, `jpeg`, `png`, `webp`).
-3. **Pemeriksaan MIME Type Asli**: Tidak hanya membaca ekstensi nama file, sistem memeriksa binary header berkas menggunakan modul `finfo_file()`:
-   ```php
-   $finfo = finfo_open(FILEINFO_MIME_TYPE);
-   $mimeType = finfo_file($finfo, $fileTmpPath);
-   finfo_close($finfo);
-   if (!in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-       // Tolak berkas!
-   }
-   ```
-4. **Pengacakan Nama Berkas (*Random Renaming*)**: Berkas disimpan dengan nama unik berbasis token kriptografis: `pay_{id}_{date}_{random}.{ext}` sehingga penyerang tidak dapat menebak path eksekusi langsung.
+### F. Proteksi CSRF, XSS, & Validasi File Upload Poster
+1. **Proteksi CSRF**: Setiap formulir `POST` menyertakan token kriptografis melalui `csrf_field()` dan diverifikasi di server menggunakan `csrf_verify()` (`hash_equals`).
+2. **Proteksi XSS**: Seluruh data dinamis dari database maupun input pengguna di-escape dengan `htmlspecialchars($str, ENT_QUOTES, 'UTF-8')` di sisi PHP serta `escapeHtml()` di sisi JavaScript.
+3. **Validasi Upload Poster (`actions/admin_event_save.php`)**: Memeriksa ukuran berkas, whitelisting ekstensi gambar (`jpg`, `jpeg`, `png`, `webp`), validasi MIME type biner (`finfo_file`), dan pengacakan nama berkas unik.
 
 ---
 
@@ -443,16 +485,17 @@ Pada file [actions/payment_upload.php](file:///d:/nafi/coding/eventix/actions/pa
 ### A. Konfigurasi Inti Aplikasi ([config/app.php](file:///d:/nafi/coding/eventix/config/app.php))
 ```php
 <?php
-// Mulai session aman
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
 date_default_timezone_set('Asia/Jakarta');
 
-// BASE_URL Otomatis
+// BASE_URL Otomatis (mendukung localhost & Cloudflare Tunnel HTTPS)
 if (!defined('BASE_URL')) {
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? 80) == 443;
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+               || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+               || (($_SERVER['SERVER_PORT'] ?? 80) == 443);
     $protocol = $isHttps ? 'https://' : 'http://';
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
     $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
@@ -463,7 +506,6 @@ if (!defined('BASE_URL')) {
 
 require_once __DIR__ . '/database.php';
 
-// Helper Autentikasi & Guard
 function isLoggedIn(): bool { return isset($_SESSION['user']['id_pengguna']); }
 function currentUser(): ?array { return $_SESSION['user'] ?? null; }
 function isAdmin(): bool { return isLoggedIn() && ($_SESSION['user']['role'] ?? '') === 'admin'; }
@@ -495,8 +537,6 @@ function formatRupiah(float|int|string $angka): string {
 require_once __DIR__ . '/../config/app.php';
 
 $query = trim($_GET['q'] ?? '');
-$genre = trim($_GET['genre'] ?? '');
-$date  = trim($_GET['date'] ?? '');
 
 $sql = "SELECT 
             e.id_event, e.venue, e.nama_event, e.tanggal_event, e.jam_event, e.pengisi_acara, e.poster,
@@ -513,14 +553,6 @@ if (!empty($query)) {
     $sql .= " AND (e.nama_event LIKE :q OR e.pengisi_acara LIKE :q OR e.venue LIKE :q)";
     $params[':q'] = "%{$query}%";
 }
-if (!empty($genre)) {
-    $sql .= " AND k.genre_musik = :genre";
-    $params[':genre'] = $genre;
-}
-if (!empty($date)) {
-    $sql .= " AND e.tanggal_event = :date";
-    $params[':date'] = $date;
-}
 
 $sql .= " GROUP BY e.id_event ORDER BY e.tanggal_event ASC";
 $stmt = $pdo->prepare($sql);
@@ -532,8 +564,32 @@ jsonResponse(['status' => 'success', 'data' => $events]);
 
 ---
 
+### C. Penyimpanan Pesan Kontak ke Database ([contact.php](file:///d:/nafi/coding/eventix/contact.php))
+```php
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_verify()) {
+    $nama   = trim($_POST['nama'] ?? '');
+    $email  = trim($_POST['email'] ?? '');
+    $subjek = $subjekMap[trim($_POST['subjek'] ?? '')] ?? 'Pertanyaan Umum';
+    $pesan  = trim($_POST['pesan'] ?? '');
+
+    if (!empty($nama) && filter_var($email, FILTER_VALIDATE_EMAIL) && !empty($pesan)) {
+        $stmt = $pdo->prepare("INSERT INTO pesan_kontak (nama, email, subjek, pesan, status, created_at) 
+                               VALUES (:nama, :email, :subjek, :pesan, 'belum_dibaca', NOW())");
+        $stmt->execute([
+            ':nama'   => $nama,
+            ':email'  => $email,
+            ':subjek' => $subjek,
+            ':pesan'  => $pesan
+        ]);
+        setFlash('success', 'Pesan Anda telah berhasil dikirim dan tersimpan di sistem!');
+    }
+}
+```
+
+---
+
 ## 9. KESIMPULAN
 
-Sistem Informasi **EVENTIX** telah selesai dibangun dengan standar kode bersih, aman dari celah eksploitasi umum (SQL Injection, XSS, Session Fixation, Race Condition, dan Unrestricted File Upload), serta memiliki struktur tata kelola kode yang terorganisir rapi.
+Sistem Informasi **EVENTIX** telah dibangun dan diperbarui secara menyeluruh dengan arsitektur PHP Native terstruktur, antarmuka modern bertipografi SF Pro Display, animasi interaktif (GSAP, Motion, Lenis), denah panggung SVG, pembayaran eksklusif QRIS dengan *countdown timer*, pemulihan kuota tiket otomatis pada pembatalan maupun penghapusan pesanan, serta kotak masuk pesan kontak berbasis database.
 
-Dokumentasi ini dapat dicetak (*print/export PDF*) atau dijadikan acuan utama saat menyusun Bab 3 dan Bab 4 Laporan Tugas Akhir / Proyek serta bahan tanya-jawab saat sidang presentasi.
+Seluruh alur keamanan inti (SQL Injection, XSS, CSRF, Bcrypt Password Hashing, dan Race Condition Locking) telah diterapkan sehingga dokumen ini siap digunakan sebagai laporan proyek, panduan operasional, maupun bahan presentasi/sidang.
