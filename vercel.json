@@ -6,22 +6,35 @@
       "includeFiles": "**"
     }
   },
-  "rewrites": [
+  "routes": [
     {
-      "source": "/",
-      "destination": "/api/router.php?__path=index.php"
+      "src": "^/(database|config|components)/.*",
+      "status": 403,
+      "dest": "/404.php"
     },
     {
-      "source": "/admin",
-      "destination": "/api/router.php?__path=admin/index.php"
+      "src": "^/assets/(.*)$",
+      "dest": "/assets/$1"
     },
     {
-      "source": "/admin/",
-      "destination": "/api/router.php?__path=admin/index.php"
+      "src": "^/api/events\\.php$",
+      "dest": "/api/events.php"
     },
     {
-      "source": "/:path(.*\\.php)",
-      "destination": "/api/router.php?__path=:path"
+      "src": "^/api/check_quota\\.php$",
+      "dest": "/api/check_quota.php"
+    },
+    {
+      "src": "^/$",
+      "dest": "/api/router.php?__path=index.php"
+    },
+    {
+      "src": "^/admin/?$",
+      "dest": "/api/router.php?__path=admin/index.php"
+    },
+    {
+      "src": "^/(.+\\.php)$",
+      "dest": "/api/router.php?__path=$1"
     }
   ]
 }
