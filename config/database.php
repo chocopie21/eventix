@@ -46,11 +46,11 @@ function getDBConnection(): PDO
 
         // Aktifkan TLS/SSL untuk Cloud MySQL (TiDB Cloud, Aiven, Railway) jika DB_SSL=true
         if (defined('DB_SSL') && DB_SSL) {
-            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
-            $sslCa = getenv('DB_SSL_CA');
+            $sslCa = getenv('DB_SSL_CA') ?: (__DIR__ . '/isrgrootx1.pem');
             if ($sslCa && file_exists($sslCa)) {
                 $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
             }
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
 
         try {
