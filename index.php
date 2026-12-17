@@ -214,7 +214,7 @@ try {
                             <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
                                 <div class="space-y-1.5">
                                     <p class="text-xs font-semibold text-slate-500">
-                                        <?= formatTanggalIndo($ev['tanggal_event'], false) ?> • <?= formatJam($ev['jam_event']) ?> WIB
+                                        <?= formatTanggalIndo($ev['tanggal_event'], false) ?> • <?= formatJam($ev['jam_event']) ?>
                                     </p>
                                     <h3 class="text-lg font-bold text-slate-900 leading-snug line-clamp-1" title="<?= htmlspecialchars($ev['nama_event'], ENT_QUOTES, 'UTF-8') ?>">
                                         <a href="<?= url('detail_event.php?id=' . $idEv) ?>" class="hover:text-[#FF6082] transition-colors">

@@ -177,7 +177,7 @@ $isUserLoggedIn = isLoggedIn();
                                 <p class="text-base font-bold text-slate-900">
                                     <?= formatTanggalIndo($event['tanggal_event']) ?>
                                 </p>
-                                <p class="text-xs text-slate-500 font-medium">Mulai <?= formatJam($event['jam_event']) ?> WIB</p>
+                                <p class="text-xs text-slate-500 font-medium">Mulai <?= formatJam($event['jam_event']) ?></p>
                             </div>
 
                             <div class="space-y-1">
