@@ -9,13 +9,14 @@ if (file_exists(__DIR__ . '/database.hosting.php')) {
     require_once __DIR__ . '/database.hosting.php';
 }
 
-// Konfigurasi Database default lokal (XAMPP/Laragon)
-defined('DB_HOST')    or define('DB_HOST', 'localhost');
-defined('DB_PORT')    or define('DB_PORT', '3306');
-defined('DB_NAME')    or define('DB_NAME', 'eventix');
-defined('DB_USER')    or define('DB_USER', 'root');
-defined('DB_PASS')    or define('DB_PASS', '');
-defined('DB_CHARSET') or define('DB_CHARSET', 'utf8mb4');
+// Konfigurasi Database: baca dari Environment Variables (Vercel/Railway/Docker) jika tersedia, fallback ke lokal XAMPP
+defined('DB_HOST')    or define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+defined('DB_PORT')    or define('DB_PORT', getenv('DB_PORT') ?: '3306');
+defined('DB_NAME')    or define('DB_NAME', getenv('DB_NAME') ?: 'eventix');
+defined('DB_USER')    or define('DB_USER', getenv('DB_USER') ?: 'root');
+defined('DB_PASS')    or define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
+defined('DB_CHARSET') or define('DB_CHARSET', getenv('DB_CHARSET') ?: 'utf8mb4');
+defined('DB_SSL')     or define('DB_SSL', getenv('DB_SSL') === '1' || getenv('DB_SSL') === 'true');
 
 /**
  * Mendapatkan instance koneksi PDO tunggal (Singleton pattern)
@@ -42,6 +43,15 @@ function getDBConnection(): PDO
             PDO::ATTR_EMULATE_PREPARES   => false,
             PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES " . DB_CHARSET
         ];
+
+        // Aktifkan TLS/SSL untuk Cloud MySQL (TiDB Cloud, Aiven, Railway) jika DB_SSL=true
+        if (defined('DB_SSL') && DB_SSL) {
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+            $sslCa = getenv('DB_SSL_CA');
+            if ($sslCa && file_exists($sslCa)) {
+                $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+            }
+        }
 
         try {
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
