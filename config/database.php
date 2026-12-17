@@ -55,6 +55,11 @@ function getDBConnection(): PDO
 
         try {
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+            // Nonaktifkan ONLY_FULL_GROUP_BY pada sesi MySQL/TiDB Cloud agar query agregasi kompatibel
+            try {
+                $pdo->exec("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
+            } catch (PDOException $ignored) {
+            }
         } catch (PDOException $e) {
             // Log pesan error teknis ke error_log server
             error_log("[EVENTIX Database Error] " . $e->getMessage());

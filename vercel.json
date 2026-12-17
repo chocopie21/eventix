@@ -1,14 +1,27 @@
 {
   "version": 2,
   "functions": {
-    "**/*.php": {
-      "runtime": "vercel-php@0.7.3"
+    "api/**/*.php": {
+      "runtime": "vercel-php@0.7.3",
+      "includeFiles": "**"
     }
   },
   "rewrites": [
     {
       "source": "/",
-      "destination": "/index.php"
+      "destination": "/api/router.php?__path=index.php"
+    },
+    {
+      "source": "/admin",
+      "destination": "/api/router.php?__path=admin/index.php"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/api/router.php?__path=admin/index.php"
+    },
+    {
+      "source": "/:path(.*\\.php)",
+      "destination": "/api/router.php?__path=:path"
     }
   ]
 }
